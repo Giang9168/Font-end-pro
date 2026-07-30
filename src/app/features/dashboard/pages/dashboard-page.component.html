@@ -1,0 +1,31 @@
+<section class="dashboard-page">
+    <header class="dashboard-topbar">
+        <div>
+            <p class="eyebrow">Frontend-first architecture</p>
+            <h1>Dashboard</h1>
+        </div>
+        <button type="button" (click)="logout()">Dang xuat</button>
+    </header>
+
+    <main class="dashboard-content">
+        <article class="panel">
+            <h2>Phien dang nhap</h2>
+            @if (session(); as currentSession) {
+            <ul>
+                <li><strong>User:</strong> {{ currentSession.username }}</li>
+                <li><strong>Email:</strong> {{ currentSession.email || '-' }}</li>
+                <li><strong>Role:</strong> {{ currentSession.role }}</li>
+                <li><strong>Expires:</strong> {{ currentSession.expiresAt }}</li>
+            </ul>
+            }
+        </article>
+
+        <article class="panel accent">
+            <h2>Buoc tiep theo</h2>
+            <p>
+                Ban co the bo sung users module, profile page, role-based menu, va tich hop permission theo role tu
+                token.
+            </p>
+        </article>
+    </main>
+</section>

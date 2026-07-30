@@ -1,0 +1,7 @@
+export const API_ENDPOINTS = {
+    auth: {
+        login: '/api/auth/login',
+        refresh: '/api/auth/refresh',
+        logout: '/api/auth/logout'
+    }
+} as const;
