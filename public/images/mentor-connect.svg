@@ -1,0 +1,25 @@
+<svg width="800" height="450" viewBox="0 0 800 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg6" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0D7C72"/>
+      <stop offset="1" stop-color="#2B5EA0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" rx="32" fill="url(#bg6)"/>
+  <rect x="62" y="64" width="676" height="322" rx="26" fill="white" fill-opacity="0.1"/>
+  <rect x="104" y="108" width="310" height="16" rx="8" fill="white" fill-opacity="0.9"/>
+  <rect x="104" y="138" width="240" height="11" rx="6" fill="white" fill-opacity="0.62"/>
+  <circle cx="150" cy="222" r="34" fill="#A6E8FF"/>
+  <circle cx="150" cy="212" r="12" fill="#1F5D80"/>
+  <path d="M128 240C132 228 140 222 150 222C160 222 168 228 172 240" stroke="#1F5D80" stroke-width="8" stroke-linecap="round"/>
+  <path d="M204 190H452C463 190 472 199 472 210V246C472 257 463 266 452 266H244L204 292V190Z" fill="white" fill-opacity="0.22"/>
+  <rect x="228" y="212" width="196" height="11" rx="6" fill="white" fill-opacity="0.9"/>
+  <rect x="228" y="234" width="150" height="9" rx="5" fill="white" fill-opacity="0.65"/>
+  <path d="M700 268H500C489 268 480 277 480 288V324C480 335 489 344 500 344H660L700 370V268Z" fill="#98F2BF" fill-opacity="0.85"/>
+  <rect x="504" y="290" width="164" height="11" rx="6" fill="#0E5B41"/>
+  <rect x="504" y="312" width="118" height="9" rx="5" fill="#0E5B41" fill-opacity="0.7"/>
+  <circle cx="654" cy="200" r="34" fill="#FFD98A"/>
+  <circle cx="654" cy="190" r="12" fill="#90631A"/>
+  <path d="M632 218C636 206 644 200 654 200C664 200 672 206 676 218" stroke="#90631A" stroke-width="8" stroke-linecap="round"/>
+  <text x="104" y="360" fill="white" fill-opacity="0.95" font-size="28" font-family="Segoe UI, Arial">Mentor Connect</text>
+</svg>

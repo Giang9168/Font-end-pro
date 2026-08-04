@@ -3,90 +3,7 @@
     <div class="ambient-shape shape-b" aria-hidden="true"></div>
 
     <div class="auth-shell">
-        <aside class="brand-panel">
-            <p class="platform-label">Studyverse LMS</p>
-            <h1>Học thông minh, tiến bộ mỗi ngày</h1>
-            <p class="platform-subtitle">
-                Theo dõi lộ trình học tập, quản lý bài giảng và kết nối với mentor trong một không gian duy nhất.
-            </p>
-
-            <div class="capability-chips" role="list" aria-label="capabilities">
-                <span class="chip" role="listitem">
-                    <span class="chip-dot dot-practice" aria-hidden="true"></span>
-                    Luyện bài tập
-                </span>
-                <span class="chip" role="listitem">
-                    <span class="chip-dot dot-exam" aria-hidden="true"></span>
-                    Thi thử
-                </span>
-                <span class="chip" role="listitem">
-                    <span class="chip-dot dot-ai" aria-hidden="true"></span>
-                    AI chấm và giải thích
-                </span>
-            </div>
-
-            <div class="feature-list" role="list">
-                <div class="feature-item" role="listitem">
-                    <span class="feature-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" />
-                        </svg>
-                    </span>
-                    <div>
-                        <h2>Lộ trình rõ ràng</h2>
-                        <p>Khóa học sắp xếp theo cấp độ, theo dõi tiến độ theo tuần.</p>
-                    </div>
-                </div>
-
-                <div class="feature-item" role="listitem">
-                    <span class="feature-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                        </svg>
-                    </span>
-                    <div>
-                        <h2>Ôn tập thông minh</h2>
-                        <p>Hệ thống nhắc bài theo mức độ ưu tiên và năng lực của bạn.</p>
-                    </div>
-                </div>
-
-                <div class="feature-item" role="listitem">
-                    <span class="feature-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <circle cx="12" cy="8" r="3" stroke="currentColor" stroke-width="2" />
-                            <path d="M5 20c1.4-3 3.7-4.5 7-4.5S17.6 17 19 20" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" />
-                        </svg>
-                    </span>
-                    <div>
-                        <h2>Mentor đồng hành</h2>
-                        <p>Trao đổi trực tiếp và nhận phản hồi cho từng bài nộp.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="learning-carousel" aria-label="carousel điểm nổi bật">
-                <div class="carousel-track" [style.transform]="'translateX(-' + activeSlideIndex() * 100 + '%)'">
-                    @for (slide of carouselSlides; track slide.title) {
-                    <article class="carousel-slide">
-                        <img [src]="slide.image" [alt]="slide.title" loading="lazy" />
-                        <div class="slide-content">
-                            <h3>{{ slide.title }}</h3>
-                            <p>{{ slide.description }}</p>
-                        </div>
-                    </article>
-                    }
-                </div>
-
-                <div class="carousel-dots" role="tablist" aria-label="điều hướng carousel">
-                    @for (slide of carouselSlides; track slide.title; let i = $index) {
-                    <button type="button" class="dot" [class.active]="activeSlideIndex() === i"
-                        [attr.aria-label]="'Xem slide ' + (i + 1)" (click)="goToSlide(i)"></button>
-                    }
-                </div>
-            </div>
-        </aside>
+        <app-auth-brand-panel />
 
         <div class="auth-card">
             <p class="auth-eyebrow">Đăng nhập tài khoản</p>
@@ -101,7 +18,25 @@
                 }
 
                 <label for="password">Mật khẩu</label>
-                <input id="password" type="password" formControlName="password" placeholder="Nhập mật khẩu" />
+                <div class="password-field">
+                    <input id="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+                        placeholder="Nhập mật khẩu" />
+                    <button type="button" class="toggle-password" (click)="togglePassword()"
+                        [attr.aria-label]="showPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">
+                        @if (showPassword()) {
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M3 3l18 18M10.6 10.7a2.5 2.5 0 0 0 3.4 3.4M7.4 7.5C5.5 8.6 4 10.2 3 12c1.8 3.3 5 5.5 9 5.5 1.5 0 2.9-.3 4.1-.9M10 4.7c.6-.1 1.3-.2 2-.2 4 0 7.2 2.2 9 5.5-.5 1-1.2 1.9-2 2.7"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        } @else {
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M3 12c1.8-3.3 5-5.5 9-5.5s7.2 2.2 9 5.5c-1.8 3.3-5 5.5-9 5.5S4.8 15.3 3 12Z"
+                                stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                            <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="2" />
+                        </svg>
+                        }
+                    </button>
+                </div>
                 @if (form.controls.password.touched && form.controls.password.invalid) {
                 <small class="field-error">Mật khẩu tối thiểu 6 ký tự.</small>
                 }
@@ -115,6 +50,7 @@
                 </button>
             </form>
 
+            <p class="auth-switch">Chưa có tài khoản? <a routerLink="/register">Đăng ký ngay</a></p>
             <p class="auth-footer">Hỗ trợ: support.studyverse.local</p>
         </div>
     </div>

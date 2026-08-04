@@ -5,7 +5,7 @@ import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
 import { AUTH_ROUTE_PATHS } from '../constants/auth.constants';
-import { AuthResponse, AuthSession, LoginRequest } from '../models/auth.models';
+import { AuthResponse, AuthSession, LoginRequest, RegisterRequest, RegisterResponse } from '../models/auth.models';
 import { TokenStorageService } from './token-storage.service';
 
 @Injectable({ providedIn: 'root' })
@@ -19,6 +19,10 @@ export class AuthService {
     private readonly sessionSignal = signal<AuthSession | null>(this.tokenStorage.getSession());
 
     readonly session = this.sessionSignal.asReadonly();
+
+    register(payload: RegisterRequest): Observable<RegisterResponse> {
+        return this.http.post<RegisterResponse>(this.buildUrl(API_ENDPOINTS.auth.register), payload);
+    }
 
     login(payload: LoginRequest): Observable<AuthSession> {
         return this.http.post<AuthResponse>(this.buildUrl(API_ENDPOINTS.auth.login), payload).pipe(

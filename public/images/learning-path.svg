@@ -1,0 +1,24 @@
+<svg width="800" height="450" viewBox="0 0 800 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#136A9E"/>
+      <stop offset="1" stop-color="#3F53BC"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" rx="32" fill="url(#bg4)"/>
+  <rect x="60" y="66" width="680" height="318" rx="24" fill="white" fill-opacity="0.1"/>
+  <rect x="100" y="110" width="320" height="16" rx="8" fill="white" fill-opacity="0.9"/>
+  <rect x="100" y="140" width="250" height="11" rx="6" fill="white" fill-opacity="0.62"/>
+  <path d="M140 320C220 320 240 236 330 236C420 236 440 300 520 300C600 300 630 210 668 196" stroke="white" stroke-opacity="0.45" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 20"/>
+  <circle cx="140" cy="320" r="26" fill="#8BD7F2"/>
+  <path d="M129 320L137 328L152 312" stroke="#123F63" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="330" cy="236" r="26" fill="#8BD7F2"/>
+  <path d="M319 236L327 244L342 228" stroke="#123F63" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="520" cy="300" r="26" fill="white" fill-opacity="0.85"/>
+  <circle cx="520" cy="300" r="10" fill="#3F53BC"/>
+  <rect x="642" y="150" width="10" height="72" rx="5" fill="#FFD98A"/>
+  <path d="M652 152L706 168L652 186V152Z" fill="#FFD98A"/>
+  <rect x="284" y="168" width="92" height="26" rx="13" fill="white" fill-opacity="0.22"/>
+  <rect x="474" y="336" width="92" height="26" rx="13" fill="white" fill-opacity="0.22"/>
+  <text x="100" y="350" fill="white" fill-opacity="0.95" font-size="28" font-family="Segoe UI, Arial">Learning Path</text>
+</svg>

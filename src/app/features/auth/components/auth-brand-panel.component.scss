@@ -1,0 +1,206 @@
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.brand-panel {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: 30px;
+  color: #f1fbff;
+  background:
+    radial-gradient(circle at 90% 14%, rgba(255, 255, 255, 0.2), transparent 33%),
+    linear-gradient(145deg, #0f5a76 0%, #0f5f8f 42%, #433f96 100%);
+  box-shadow: 0 18px 55px rgba(32, 62, 110, 0.22);
+  animation: block-in 520ms ease-out;
+}
+
+.platform-label {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: rgba(234, 248, 255, 0.84);
+}
+
+.brand-panel h1 {
+  margin: 12px 0 8px;
+  font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+  line-height: 1.1;
+  color: #f7fbff;
+}
+
+.platform-subtitle {
+  margin: 0;
+  max-width: 56ch;
+  color: rgba(229, 245, 255, 0.85);
+}
+
+.capability-chips {
+  margin-top: 18px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ebf8ff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dot-practice {
+  background: #7be5ff;
+}
+
+.dot-exam {
+  background: #ffd86f;
+}
+
+.dot-ai {
+  background: #93ffb6;
+}
+
+.learning-carousel {
+  margin-top: auto;
+  margin-bottom: auto;
+  min-height: 0;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.carousel-track {
+  display: flex;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.carousel-slide {
+  min-width: 100%;
+}
+
+.carousel-slide img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: clamp(180px, 38vh, 320px);
+  object-fit: cover;
+  display: block;
+}
+
+.slide-content {
+  padding: 10px 14px 12px;
+}
+
+.slide-content h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: #f6fcff;
+}
+
+.slide-content p {
+  margin: 6px 0 0;
+  color: rgba(230, 245, 255, 0.84);
+  font-size: 0.88rem;
+}
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.dot.active {
+  background: #ffffff;
+  transform: scale(1.25);
+}
+
+@media (max-height: 760px) and (min-width: 981px) {
+  .brand-panel h1 {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+  }
+
+  .slide-content p {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  :host {
+    height: auto;
+  }
+
+  .brand-panel {
+    height: auto;
+    overflow: visible;
+  }
+
+  .learning-carousel {
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 620px) {
+  .brand-panel {
+    border-radius: 22px;
+    padding: 20px;
+  }
+
+  .capability-chips {
+    gap: 8px;
+  }
+
+  .chip {
+    font-size: 0.75rem;
+  }
+
+  .carousel-slide img {
+    max-height: none;
+  }
+}
+
+@keyframes block-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

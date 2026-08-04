@@ -1,0 +1,118 @@
+<div class="app-shell">
+    <div class="sidebar-backdrop" [class.visible]="sidebarOpen()" (click)="closeSidebar()" aria-hidden="true"></div>
+
+    <aside class="sidebar" [class.open]="sidebarOpen()">
+        <div class="sidebar-brand">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3 2.8 7.5 12 12l9.2-4.5L12 3Z" fill="currentColor" fill-opacity="0.9" />
+                    <path d="M6 10v5c0 1.7 2.7 3.5 6 3.5s6-1.8 6-3.5v-5" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" />
+                </svg>
+            </span>
+            <div class="brand-text">
+                <strong>Studyverse</strong>
+                <small>Practice · Exam · AI</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            @for (section of menuSections; track section.title) {
+            <p class="nav-section-title">{{ section.title }}</p>
+            @for (item of section.items; track item.route) {
+            <a class="nav-link" [routerLink]="item.route" routerLinkActive="active" (click)="closeSidebar()">
+                <span class="nav-icon" aria-hidden="true">
+                    @switch (item.icon) {
+                    @case ('home') {
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9.5Z"
+                            stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                    </svg>
+                    }
+                    @case ('book') {
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21V5.5Z" stroke="currentColor"
+                            stroke-width="2" stroke-linejoin="round" />
+                        <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                    }
+                    @case ('pencil') {
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="m14.5 5.5 4 4L8 20l-4.6.6L4 16 14.5 5.5Z" stroke="currentColor" stroke-width="2"
+                            stroke-linejoin="round" />
+                        <path d="m12.5 7.5 4 4" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                    }
+                    @case ('exam') {
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="2" />
+                        <path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                    }
+                    @case ('spark') {
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 3c.6 4.2 2.4 6 6.5 6.5C14.4 10 12.6 11.8 12 16c-.6-4.2-2.4-6-6.5-6.5C9.6 9 11.4 7.2 12 3Z"
+                            stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+                        <path d="M18.5 15.5c.3 2 1.2 2.9 3 3-1.8.1-2.7 1-3 3-.3-2-1.2-2.9-3-3 1.8-.1 2.7-1 3-3Z"
+                            fill="currentColor" />
+                    </svg>
+                    }
+                    @case ('chart') {
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M4 20h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        <path d="M7 20v-6M12 20V8M17 20v-9" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                    </svg>
+                    }
+                    @case ('user') {
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="2" />
+                        <path d="M5 20c1.5-3.2 4-4.8 7-4.8s5.5 1.6 7 4.8" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                    </svg>
+                    }
+                    @case ('settings') {
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                        <path d="M12 3v2.5M12 18.5V21M21 12h-2.5M5.5 12H3M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8M18.4 18.4l-1.8-1.8M7.4 7.4 5.6 5.6"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                    }
+                    }
+                </span>
+                {{ item.label }}
+            </a>
+            }
+            }
+        </nav>
+
+        <p class="sidebar-foot">Đồ án: Hệ thống thực hành &amp; thi tích hợp AI</p>
+    </aside>
+
+    <div class="main-area">
+        <header class="topbar">
+            <button type="button" class="hamburger" (click)="toggleSidebar()" aria-label="Mở menu">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </button>
+
+            <div class="topbar-user">
+                @if (session(); as currentSession) {
+                <div class="user-chip">
+                    <span class="avatar" aria-hidden="true">{{ userInitial() }}</span>
+                    <div class="user-meta">
+                        <strong>{{ currentSession.username }}</strong>
+                        <small>{{ currentSession.role }}</small>
+                    </div>
+                </div>
+                }
+                <button type="button" class="logout-btn" (click)="logout()">Đăng xuất</button>
+            </div>
+        </header>
+
+        <main class="page-content">
+            <router-outlet />
+        </main>
+    </div>
+</div>

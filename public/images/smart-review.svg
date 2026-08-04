@@ -1,0 +1,23 @@
+<svg width="800" height="450" viewBox="0 0 800 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1F6FA0"/>
+      <stop offset="1" stop-color="#5A3FA8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" rx="32" fill="url(#bg5)"/>
+  <rect x="62" y="62" width="676" height="324" rx="26" fill="white" fill-opacity="0.1"/>
+  <rect x="104" y="106" width="300" height="16" rx="8" fill="white" fill-opacity="0.9"/>
+  <rect x="104" y="136" width="236" height="11" rx="6" fill="white" fill-opacity="0.62"/>
+  <rect x="104" y="182" width="360" height="44" rx="14" fill="white" fill-opacity="0.18"/>
+  <rect x="122" y="196" width="140" height="16" rx="8" fill="#FF9D9D"/>
+  <rect x="104" y="238" width="360" height="44" rx="14" fill="white" fill-opacity="0.18"/>
+  <rect x="122" y="252" width="220" height="16" rx="8" fill="#FFD98A"/>
+  <rect x="104" y="294" width="360" height="44" rx="14" fill="white" fill-opacity="0.18"/>
+  <rect x="122" y="308" width="300" height="16" rx="8" fill="#98F2BF"/>
+  <rect x="520" y="140" width="176" height="176" rx="26" fill="white" fill-opacity="0.16"/>
+  <path d="M608 178C588 178 578 194 578 214V238L568 254H648L638 238V214C638 194 628 178 608 178Z" fill="#FFE9B8"/>
+  <circle cx="608" cy="266" r="11" fill="#FFD98A"/>
+  <circle cx="652" cy="182" r="14" fill="#FF9D9D"/>
+  <text x="104" y="366" fill="white" fill-opacity="0.95" font-size="28" font-family="Segoe UI, Arial">Smart Review</text>
+</svg>
