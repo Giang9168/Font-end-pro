@@ -192,6 +192,23 @@ button[type='submit']:disabled {
   font-size: 0.82rem;
 }
 
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 12px;
+  color: #7d90a5;
+  font-size: 0.8rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(77, 119, 153, 0.25);
+}
+
 .auth-switch {
   margin: 16px 0 0;
   color: #3d5670;

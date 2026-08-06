@@ -5,7 +5,7 @@ import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
 import { AUTH_ROUTE_PATHS } from '../constants/auth.constants';
-import { AuthResponse, AuthSession, LoginRequest, RegisterRequest, RegisterResponse } from '../models/auth.models';
+import { AuthResponse, AuthSession, ExternalLoginRequest, LoginRequest, RegisterRequest, RegisterResponse } from '../models/auth.models';
 import { TokenStorageService } from './token-storage.service';
 
 @Injectable({ providedIn: 'root' })
@@ -26,6 +26,13 @@ export class AuthService {
 
     login(payload: LoginRequest): Observable<AuthSession> {
         return this.http.post<AuthResponse>(this.buildUrl(API_ENDPOINTS.auth.login), payload).pipe(
+            map((response) => this.toSession(response)),
+            tap((session) => this.persistSession(session))
+        );
+    }
+
+    loginWithExternal(payload: ExternalLoginRequest): Observable<AuthSession> {
+        return this.http.post<AuthResponse>(this.buildUrl(API_ENDPOINTS.auth.external), payload).pipe(
             map((response) => this.toSession(response)),
             tap((session) => this.persistSession(session))
         );

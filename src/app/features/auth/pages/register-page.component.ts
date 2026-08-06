@@ -4,6 +4,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { AuthBrandPanelComponent } from '../components/auth-brand-panel.component';
+import { GoogleSigninButtonComponent } from '../components/google-signin-button.component';
 
 function passwordsMatch(group: AbstractControl): ValidationErrors | null {
     const password = group.get('password')?.value;
@@ -14,7 +15,7 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
 @Component({
     selector: 'app-register-page',
     standalone: true,
-    imports: [ReactiveFormsModule, RouterLink, AuthBrandPanelComponent],
+    imports: [ReactiveFormsModule, RouterLink, AuthBrandPanelComponent, GoogleSigninButtonComponent],
     templateUrl: './register-page.component.html',
     styleUrl: './auth-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush
@@ -43,6 +44,28 @@ export class RegisterPageComponent {
 
     protected togglePassword(): void {
         this.showPassword.update((value) => !value);
+    }
+
+    protected onGoogleCredential(token: string): void {
+        if (this.isSubmitting()) {
+            return;
+        }
+
+        this.isSubmitting.set(true);
+        this.errorMessage.set(null);
+
+        this.authService.loginWithExternal({ provider: 'GOOGLE', token }).subscribe({
+            next: () => this.router.navigateByUrl('/dashboard'),
+            error: (err: HttpErrorResponse) => {
+                const message =
+                    typeof err.error === 'string' && err.error.trim()
+                        ? err.error
+                        : 'Đăng ký bằng Google thất bại. Vui lòng thử lại.';
+                this.errorMessage.set(message);
+                this.isSubmitting.set(false);
+            },
+            complete: () => this.isSubmitting.set(false)
+        });
     }
 
     protected onSubmit(): void {

@@ -3,6 +3,11 @@ export interface LoginRequest {
     password: string;
 }
 
+export interface ExternalLoginRequest {
+    provider: 'GOOGLE';
+    token: string;
+}
+
 export interface RegisterRequest {
     userName: string;
     password: string;
