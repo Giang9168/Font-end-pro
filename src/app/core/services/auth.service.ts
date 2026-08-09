@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpBackend, HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { catchError, map, Observable, of, tap, throwError } from 'rxjs';
+import { catchError, map, Observable, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { API_ENDPOINTS } from '../constants/api-endpoints';
 import { AUTH_ROUTE_PATHS } from '../constants/auth.constants';
@@ -24,32 +24,34 @@ export class AuthService {
         return this.http.post<RegisterResponse>(this.buildUrl(API_ENDPOINTS.auth.register), payload);
     }
 
+    // withCredentials: true để trình duyệt nhận/gửi HttpOnly cookie chứa refresh token
     login(payload: LoginRequest): Observable<AuthSession> {
-        return this.http.post<AuthResponse>(this.buildUrl(API_ENDPOINTS.auth.login), payload).pipe(
-            map((response) => this.toSession(response)),
-            tap((session) => this.persistSession(session))
-        );
+        return this.http
+            .post<AuthResponse>(this.buildUrl(API_ENDPOINTS.auth.login), payload, { withCredentials: true })
+            .pipe(
+                map((response) => this.toSession(response)),
+                tap((session) => this.persistSession(session))
+            );
     }
 
     loginWithExternal(payload: ExternalLoginRequest): Observable<AuthSession> {
-        return this.http.post<AuthResponse>(this.buildUrl(API_ENDPOINTS.auth.external), payload).pipe(
-            map((response) => this.toSession(response)),
-            tap((session) => this.persistSession(session))
-        );
+        return this.http
+            .post<AuthResponse>(this.buildUrl(API_ENDPOINTS.auth.external), payload, { withCredentials: true })
+            .pipe(
+                map((response) => this.toSession(response)),
+                tap((session) => this.persistSession(session))
+            );
     }
 
     logout(allDevices = false): Observable<void> {
-        const refreshToken = this.sessionSignal()?.refreshToken;
-        if (!refreshToken) {
+        if (!this.sessionSignal()) {
             this.clearSessionAndRedirect();
             return of(void 0);
         }
 
+        // Refresh token backend tự lấy từ cookie — body chỉ còn cờ allDevices
         return this.http
-            .post<void>(this.buildUrl(API_ENDPOINTS.auth.logout), {
-                refreshToken,
-                allDevices
-            })
+            .post<void>(this.buildUrl(API_ENDPOINTS.auth.logout), { allDevices }, { withCredentials: true })
             .pipe(
                 catchError(() => of(void 0)),
                 tap(() => this.clearSessionAndRedirect())
@@ -57,13 +59,9 @@ export class AuthService {
     }
 
     refreshToken(): Observable<AuthSession> {
-        const refreshToken = this.sessionSignal()?.refreshToken;
-        if (!refreshToken) {
-            return throwError(() => new Error('No refresh token available'));
-        }
-
+        // Refresh token nằm trong HttpOnly cookie — trình duyệt tự đính kèm, JS không đọc được
         return this.rawHttp
-            .post<AuthResponse>(this.buildUrl(API_ENDPOINTS.auth.refresh), { refreshToken })
+            .post<AuthResponse>(this.buildUrl(API_ENDPOINTS.auth.refresh), {}, { withCredentials: true })
             .pipe(
                 map((response) => this.toSession(response)),
                 tap((session) => this.persistSession(session))
@@ -75,7 +73,8 @@ export class AuthService {
     }
 
     hasRefreshToken(): boolean {
-        return Boolean(this.sessionSignal()?.refreshToken);
+        // Cookie HttpOnly không đọc được từ JS — đang có phiên là đủ điều kiện thử refresh
+        return this.sessionSignal() !== null;
     }
 
     isAuthenticated(): boolean {
