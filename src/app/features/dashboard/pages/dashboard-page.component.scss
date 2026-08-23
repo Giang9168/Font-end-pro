@@ -246,6 +246,26 @@
   background: rgba(59, 124, 182, 0.13);
 }
 
+.activity-score.score-good { background: rgba(29, 158, 107, 0.16); color: #0e7a4d; }
+.activity-score.score-mid  { background: rgba(224, 138, 44, 0.16); color: #a86114; }
+.activity-score.score-low  { background: rgba(162, 31, 45, 0.12); color: #a21f2d; }
+
+.activity-item.empty {
+  justify-content: center;
+  color: #5b7390;
+  font-size: 0.9rem;
+}
+
+.activity-item.empty p {
+  margin: 0;
+}
+
+.activity-item.empty a {
+  color: #2b6cb0;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .ai-panel {
   padding: 22px;
   border-radius: 20px;

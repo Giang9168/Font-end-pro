@@ -1,0 +1,87 @@
+<section class="results">
+    <header class="results-header">
+        <p class="eyebrow">Kết quả học tập</p>
+        <h1>Lịch sử luyện tập</h1>
+        <p class="subtitle">Toàn bộ các bài luyện dịch đã làm — xem lại từng câu hoặc luyện lại để so điểm.</p>
+    </header>
+
+    @if (errorMessage()) {
+    <p class="error-banner">{{ errorMessage() }}</p>
+    }
+
+    @if (loading()) {
+    <div class="card loading-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Đang tải lịch sử...</p>
+    </div>
+    } @else if (sessions().length === 0 && !errorMessage()) {
+    <div class="card empty-card">
+        <span class="empty-icon" aria-hidden="true">📭</span>
+        <p>Chưa có bài luyện nào được lưu.</p>
+        <a class="primary-link" routerLink="/practice">Vào Luyện tập làm bài đầu tiên →</a>
+    </div>
+    }
+
+    @for (session of sessions(); track session.id) {
+    <div class="card session-card">
+        <div class="session-row">
+            <div class="session-info">
+                <p class="session-title">{{ session.title }}</p>
+                <p class="session-meta">
+                    <span>🕐 {{ session.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                    <span class="dot">·</span>
+                    <span>{{ session.format === 'DIALOGUE' ? '💬 Hội thoại' : '📄 Đoạn văn' }}</span>
+                    <span class="dot">·</span>
+                    <span>{{ session.gradedCount }}/{{ session.sentenceCount }} câu</span>
+                    <span class="dot">·</span>
+                    <span>{{ durationLabel(session.durationSec) }}</span>
+                </p>
+                <span class="topic-tag">{{ session.topic }}</span>
+            </div>
+
+            <div class="session-actions">
+                <span class="score-chip big" [class]="scoreClass(session.overallScore)">
+                    {{ session.overallScore }}/10
+                </span>
+                <button type="button" class="ghost-btn" (click)="toggleDetail(session.id)">
+                    {{ expandedId() === session.id ? 'Thu gọn ▲' : 'Xem lại ▼' }}
+                </button>
+                <button type="button" class="retry-btn" (click)="retry(session)">🔄 Luyện lại</button>
+            </div>
+        </div>
+
+        @if (expandedId() === session.id) {
+        <div class="detail-list">
+            @for (item of session.items; track item.index) {
+            <div class="detail-row">
+                <div class="detail-text">
+                    <p class="vn">
+                        @if (item.speaker) {
+                        <strong>{{ item.speaker }}:</strong>
+                        }
+                        {{ item.vietnamese }}
+                    </p>
+                    @if (item.skipped) {
+                    <p class="en muted">— đã bỏ qua —</p>
+                    } @else {
+                    <p class="en">{{ item.userEnglish }}</p>
+                    @if (item.feedback) {
+                    <p class="feedback">{{ item.feedback }}</p>
+                    }
+                    @if (item.suggestion) {
+                    <p class="suggestion">💡 {{ item.suggestion }}</p>
+                    }
+                    }
+                </div>
+                @if (item.score !== null) {
+                <span class="score-chip" [class]="scoreClass(item.score)">{{ item.score }}/10</span>
+                } @else {
+                <span class="score-chip score-skip">bỏ qua</span>
+                }
+            </div>
+            }
+        </div>
+        }
+    </div>
+    }
+</section>

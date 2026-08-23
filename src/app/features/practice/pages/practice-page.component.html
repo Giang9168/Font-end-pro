@@ -1,0 +1,283 @@
+<section class="practice">
+    @if (step() === 'setup' || step() === 'generating') {
+    <header class="practice-header">
+        <p class="eyebrow">Luyện tập</p>
+        <h1>Luyện dịch Việt – Anh cùng AI</h1>
+        <p class="subtitle">Chọn chủ đề, AI soạn bài — bạn dịch từng câu, AI chấm và giải thích ngay.</p>
+    </header>
+    }
+
+    @if (errorMessage()) {
+    <p class="error-banner">{{ errorMessage() }}</p>
+    }
+
+    <!-- ═══ Bước 1: chọn bài ═══ -->
+    @if (step() === 'setup') {
+    <div class="card setup-card">
+        <h2>1. Chọn chủ đề</h2>
+        <div class="topic-grid">
+            @for (topic of topics(); track topic) {
+            <button type="button" class="topic-chip" [class.selected]="selectedTopic() === topic"
+                (click)="selectTopic(topic)">
+                {{ topic }}
+            </button>
+            }
+            @empty {
+            <p class="muted">Đang tải chủ đề...</p>
+            }
+        </div>
+
+        <h2>2. Dạng bài</h2>
+        <div class="format-row">
+            <button type="button" class="format-card" [class.selected]="format() === 'DIALOGUE'"
+                (click)="format.set('DIALOGUE')">
+                <strong>💬 Hội thoại</strong>
+                <span>Hai người trò chuyện theo chủ đề</span>
+            </button>
+            <button type="button" class="format-card" [class.selected]="format() === 'PASSAGE'"
+                (click)="format.set('PASSAGE')">
+                <strong>📄 Đoạn văn</strong>
+                <span>Một đoạn văn liền mạch</span>
+            </button>
+        </div>
+
+        <h2>3. Số câu</h2>
+        <div class="count-row">
+            @for (count of countOptions; track count) {
+            <button type="button" class="count-chip" [class.selected]="sentenceCount() === count"
+                (click)="sentenceCount.set(count)">
+                {{ count }} câu
+            </button>
+            }
+        </div>
+
+        <h2>4. Mẫu câu trọng tâm <span class="optional-tag">(tùy chọn)</span></h2>
+        @if (patterns() === null) {
+        <button type="button" class="suggest-btn" [disabled]="!selectedTopic() || patternsLoading()"
+            (click)="loadPatterns()">
+            {{ patternsLoading() ? 'AI đang gợi ý mẫu câu...' : '✨ Gợi ý mẫu câu theo chủ đề' }}
+        </button>
+        @if (!selectedTopic()) {
+        <p class="muted">Chọn chủ đề trước rồi bấm gợi ý nhé.</p>
+        }
+        } @else {
+        <p class="pattern-hint">Chọn một mẫu để bài luyện xoáy vào mẫu đó — bấm lần nữa để bỏ chọn.</p>
+        <div class="pattern-grid">
+            @for (p of patterns(); track p.pattern) {
+            <button type="button" class="pattern-card" [class.selected]="selectedPattern() === p.pattern"
+                (click)="togglePattern(p)">
+                <strong>{{ p.pattern }}</strong>
+                <span>{{ p.meaning }}</span>
+                <em>{{ p.example }}</em>
+            </button>
+            }
+        </div>
+        <button type="button" class="suggest-btn small" [disabled]="patternsLoading()" (click)="loadPatterns()">
+            {{ patternsLoading() ? 'Đang gợi ý lại...' : '↻ Gợi ý bộ mẫu khác' }}
+        </button>
+        }
+
+        <button type="button" class="primary-btn" [disabled]="!selectedTopic()" (click)="startPractice()">
+            {{ selectedPattern() ? 'Tạo bài luyện theo mẫu đã chọn ✨' : 'Tạo bài luyện ✨' }}
+        </button>
+    </div>
+    }
+
+    <!-- ═══ Đang sinh bài / đang tổng kết ═══ -->
+    @if (step() === 'generating' || step() === 'summarizing') {
+    <div class="card loading-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>{{ step() === 'generating' ? 'AI đang soạn bài về "' + selectedTopic() + '"...' : 'AI đang tổng kết cả bài...' }}</p>
+    </div>
+    }
+
+    <!-- ═══ Bước 2: luyện — layout 2 cột ═══ -->
+    @if (step() === 'practice' && exercise(); as ex) {
+    <div class="session">
+        <div class="session-chips">
+            <span class="chip chip-mode">Ngôn ngữ luyện: <strong>Tiếng Anh</strong></span>
+            <span class="chip chip-topic">Chủ đề: <strong>{{ ex.topic }}</strong></span>
+            <span class="chip">{{ ex.format === 'DIALOGUE' ? '💬 Hội thoại' : '📄 Đoạn văn' }}</span>
+            @if (ex.focusPattern) {
+            <span class="chip chip-pattern">Mẫu câu: <strong>{{ ex.focusPattern }}</strong></span>
+            }
+        </div>
+
+        <div class="session-grid">
+            <!-- Cột trái: kịch bản song ngữ -->
+            <div class="panel">
+                <div class="panel-head">
+                    <strong>{{ ex.format === 'DIALOGUE' ? 'Hội thoại song ngữ' : 'Đoạn văn song ngữ' }}</strong>
+                    <span class="timer">🕐 {{ elapsedLabel() }}</span>
+                    <span class="head-count">Câu {{ currentIndex() + 1 }}/{{ attempts().length }}</span>
+                </div>
+
+                <div class="script-list">
+                    @for (attempt of attempts(); track attempt.sentence.index; let i = $index) {
+                    <div class="script-row" [class.active]="i === currentIndex()" role="button" tabindex="0"
+                        title="Bấm để quay lại câu này" (click)="goToSentence(i)"
+                        (keydown.enter)="goToSentence(i)">
+                        @if (ex.format === 'DIALOGUE') {
+                        <span class="speaker">{{ attempt.sentence.speaker }}:</span>
+                        }
+                        <div class="script-text">
+                            <p class="vn">{{ attempt.sentence.vietnamese }}</p>
+                            @if (attempt.grade) {
+                            <p class="en">
+                                {{ attempt.english }}
+                                <span class="mini-score" [class]="scoreClass(attempt.grade.score)">{{ attempt.grade.score }}/10</span>
+                            </p>
+                            } @else if (attempt.skipped) {
+                            <p class="en muted">— đã bỏ qua —</p>
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+
+                <div class="answer-zone">
+                    <textarea [formControl]="answerControl" rows="2"
+                        [placeholder]="'Dịch câu số ' + (currentIndex() + 1) + ' sang tiếng Anh...'"
+                        [readonly]="current()?.skipped" (keydown.enter)="onEnter($event)"></textarea>
+                    <div class="answer-actions">
+                        @if (!currentDone()) {
+                        <button type="button" class="ghost-btn" (click)="skipCurrent()" [disabled]="grading()">
+                            ▷ Bỏ qua
+                        </button>
+                        <button type="button" class="check-btn" [disabled]="grading()" (click)="checkCurrent()">
+                            {{ grading() ? 'AI đang chấm...' : '✓ Kiểm tra' }}
+                        </button>
+                        } @else {
+                        @if (!current()?.skipped) {
+                        <button type="button" class="ghost-btn" [disabled]="grading()" (click)="checkCurrent()">
+                            {{ grading() ? 'Đang chấm...' : '↻ Chấm lại' }}
+                        </button>
+                        }
+                        <button type="button" class="check-btn" [disabled]="grading()" (click)="nextSentence()">
+                            {{ isLastSentence() ? '🏁 Xem tổng kết' : 'Câu tiếp theo →' }}
+                        </button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: đánh giá từ AI -->
+            <div class="panel eval-panel">
+                <div class="panel-head">
+                    <strong>Đánh giá từ AI 📝</strong>
+                </div>
+                <div class="eval-body">
+                    @if (grading()) {
+                    <div class="eval-loading">
+                        <div class="spinner" aria-hidden="true"></div>
+                        <p>AI đang chấm câu của bạn...</p>
+                    </div>
+                    } @else {
+                    @if (current()?.grade; as grade) {
+                    <div class="eval-head">
+                        <span class="eval-status" [class]="scoreClass(grade.score)">{{ statusLabel(grade.score) }}</span>
+                        <span class="eval-score" [class]="scoreClass(grade.score)">{{ grade.score }}/10</span>
+                    </div>
+
+                    <div class="eval-section">
+                        <h4>👍 Nhận xét</h4>
+                        <p>{{ grade.feedback }}</p>
+                    </div>
+
+                    @if (grade.issues.length > 0) {
+                    <div class="eval-section">
+                        <h4>✏️ Điểm cần cải thiện</h4>
+                        <ul>
+                            @for (issue of grade.issues; track issue) {
+                            <li>{{ issue }}</li>
+                            }
+                        </ul>
+                    </div>
+                    }
+
+                    <div class="eval-suggestion">
+                        <h4>💡 Gợi ý câu cải thiện</h4>
+                        <p>{{ grade.suggestion }}</p>
+                        @if (grade.recommendedPattern) {
+                        <div class="recommended-pattern">
+                            <span>Cấu trúc nên luyện</span>
+                            <strong>{{ grade.recommendedPattern }}</strong>
+                            <button type="button" (click)="startPracticeWithPattern(grade.recommendedPattern)">
+                                Luyện cấu trúc này →
+                            </button>
+                        </div>
+                        }
+                    </div>
+                    } @else {
+                    <div class="eval-empty">
+                        <span class="eval-empty-icon" aria-hidden="true">🎯</span>
+                        <p>Dịch câu đang được <strong>tô sáng</strong> bên trái rồi bấm <strong>Kiểm tra</strong> — AI
+                            sẽ chấm điểm và góp ý tại đây.</p>
+                    </div>
+                    }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- ═══ Bước 3: tổng kết ═══ -->
+    @if (step() === 'summary' && overall(); as result) {
+    <div class="summary">
+        <div class="card summary-hero">
+            <p class="summary-label">Điểm tổng kết · {{ elapsedLabel() }}</p>
+            <div class="summary-score" [class]="scoreClass(result.overallScore)">
+                {{ result.overallScore }}<small>/10</small>
+            </div>
+            <p class="summary-text">{{ result.summary }}</p>
+            @if (savedToHistory()) {
+            <p class="saved-note">✓ Đã lưu vào lịch sử — xem lại ở mục Kết quả học tập</p>
+            }
+        </div>
+
+        @if (result.strengths.length > 0 || result.weaknesses.length > 0) {
+        <div class="summary-grid">
+            <div class="card">
+                <h3>💪 Điểm mạnh</h3>
+                <ul>
+                    @for (item of result.strengths; track item) {
+                    <li class="good">{{ item }}</li>
+                    }
+                </ul>
+            </div>
+            <div class="card">
+                <h3>📌 Cần cải thiện</h3>
+                <ul>
+                    @for (item of result.weaknesses; track item) {
+                    <li class="warn">{{ item }}</li>
+                    }
+                </ul>
+            </div>
+        </div>
+        }
+
+        <div class="card advice-card">
+            <h3>🎯 Lời khuyên</h3>
+            <p>{{ result.advice }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Xem lại bài làm</h3>
+            @for (attempt of attempts(); track attempt.sentence.index) {
+            <div class="done-row">
+                <span class="done-vn">{{ attempt.sentence.vietnamese }}</span>
+                <span class="done-en">{{ attempt.english || '—' }}</span>
+                @if (attempt.grade) {
+                <span class="score-chip" [class]="scoreClass(attempt.grade.score)">{{ attempt.grade.score }}/10</span>
+                } @else {
+                <span class="score-chip score-skip">bỏ qua</span>
+                }
+            </div>
+            }
+        </div>
+
+        <button type="button" class="primary-btn" (click)="restart()">Làm bài mới 🔄</button>
+    </div>
+    }
+</section>

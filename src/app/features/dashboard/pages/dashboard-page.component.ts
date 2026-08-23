@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
-
-type ActivityType = 'practice' | 'exam' | 'ai';
+import { PracticeService } from '../../../core/services/practice.service';
+import { PracticeSessionRecord } from '../../../core/models/practice.models';
 
 interface StatCard {
     label: string;
@@ -18,38 +19,98 @@ interface QuickAction {
     tone: 'blue' | 'purple' | 'green';
 }
 
-interface ActivityItem {
-    type: ActivityType;
-    title: string;
-    time: string;
-    score: string;
-}
-
-// Số liệu minh họa — thay bằng dữ liệu API khi backend có endpoint thống kê
 @Component({
     selector: 'app-dashboard-page',
     standalone: true,
-    imports: [RouterLink],
+    imports: [RouterLink, DatePipe],
     templateUrl: './dashboard-page.component.html',
     styleUrl: './dashboard-page.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DashboardPageComponent {
+export class DashboardPageComponent implements OnInit {
     private readonly authService = inject(AuthService);
+    private readonly practiceService = inject(PracticeService);
 
     protected readonly session = this.authService.session;
 
-    protected readonly stats: StatCard[] = [
-        { label: 'Bài tập đã luyện', value: '128', hint: '+12 trong tuần này', tone: 'blue' },
-        { label: 'Đề thi thử đã làm', value: '8', hint: '+2 trong tuần này', tone: 'purple' },
-        { label: 'Điểm trung bình', value: '8.2', hint: '+0.4 so với tháng trước', tone: 'green' },
-        { label: 'Chuỗi ngày học', value: '5 ngày', hint: 'Kỷ lục: 12 ngày', tone: 'orange' }
-    ];
+    // Số liệu thật từ lịch sử luyện tập trong DB
+    private readonly history = signal<PracticeSessionRecord[]>([]);
+
+    ngOnInit(): void {
+        this.practiceService.getHistory().subscribe({
+            next: (sessions) => this.history.set(sessions),
+            error: () => { /* backend chưa chạy thì dashboard hiện số 0, không cần báo lỗi ồn ào */ }
+        });
+    }
+
+    protected readonly stats = computed<StatCard[]>(() => {
+        const sessions = this.history();
+        const count = sessions.length;
+        const avg = count > 0
+            ? sessions.reduce((sum, s) => sum + s.overallScore, 0) / count
+            : 0;
+        const sentences = sessions.reduce((sum, s) => sum + s.gradedCount, 0);
+        const totalSec = sessions.reduce((sum, s) => sum + s.durationSec, 0);
+
+        return [
+            {
+                label: 'Bài đã luyện',
+                value: `${count}`,
+                hint: count > 0 ? 'Tự động lưu sau mỗi bài' : 'Chưa có bài nào — bắt đầu thôi!',
+                tone: 'blue'
+            },
+            {
+                label: 'Điểm trung bình',
+                value: count > 0 ? avg.toFixed(1) : '—',
+                hint: count > 0 ? 'Trên thang điểm 10' : 'Làm bài đầu tiên để có điểm',
+                tone: 'green'
+            },
+            {
+                label: 'Câu đã dịch',
+                value: `${sentences}`,
+                hint: 'Tổng số câu AI đã chấm',
+                tone: 'purple'
+            },
+            {
+                label: 'Thời gian luyện',
+                value: this.formatDuration(totalSec),
+                hint: 'Tổng thời gian làm bài',
+                tone: 'orange'
+            }
+        ];
+    });
+
+    protected readonly recentSessions = computed(() => this.history().slice(0, 4));
+
+    /** Chủ đề có điểm trung bình thấp nhất — gợi ý luyện thêm. */
+    protected readonly weakestTopic = computed<string | null>(() => {
+        const sessions = this.history();
+        if (sessions.length === 0) return null;
+
+        const byTopic = new Map<string, { sum: number; count: number }>();
+        for (const s of sessions) {
+            const entry = byTopic.get(s.topic) ?? { sum: 0, count: 0 };
+            entry.sum += s.overallScore;
+            entry.count += 1;
+            byTopic.set(s.topic, entry);
+        }
+
+        let weakest: string | null = null;
+        let weakestAvg = Number.POSITIVE_INFINITY;
+        for (const [topic, { sum, count }] of byTopic) {
+            const topicAvg = sum / count;
+            if (topicAvg < weakestAvg) {
+                weakestAvg = topicAvg;
+                weakest = topic;
+            }
+        }
+        return weakest;
+    });
 
     protected readonly quickActions: QuickAction[] = [
         {
             title: 'Luyện bài mới',
-            description: 'Tiếp tục luyện theo chủ đề bạn đang theo đuổi.',
+            description: 'AI soạn bài dịch theo chủ đề bạn chọn.',
             route: '/practice',
             tone: 'blue'
         },
@@ -60,17 +121,23 @@ export class DashboardPageComponent {
             tone: 'purple'
         },
         {
-            title: 'Xem giải thích AI',
-            description: 'Đọc lại phần AI chấm điểm và giải thích lỗi sai.',
-            route: '/ai-review',
+            title: 'Xem kết quả học tập',
+            description: 'Lịch sử các bài đã luyện, xem lại và luyện lại.',
+            route: '/results',
             tone: 'green'
         }
     ];
 
-    protected readonly activities: ActivityItem[] = [
-        { type: 'practice', title: 'Hoàn thành 10 câu Đại số tuyến tính', time: '2 giờ trước', score: '8/10' },
-        { type: 'exam', title: 'Thi thử giữa kỳ Toán cao cấp', time: 'Hôm qua', score: '7.5' },
-        { type: 'ai', title: 'AI đã chấm và giải thích bài Xác suất', time: 'Hôm qua', score: '9/10' },
-        { type: 'practice', title: 'Luyện đề Cấu trúc dữ liệu — cây nhị phân', time: '3 ngày trước', score: '6/10' }
-    ];
+    protected scoreClass(score: number): string {
+        if (score >= 8) return 'score-good';
+        if (score >= 5) return 'score-mid';
+        return 'score-low';
+    }
+
+    private formatDuration(totalSec: number): string {
+        if (totalSec < 60) return `${totalSec}s`;
+        const hours = Math.floor(totalSec / 3600);
+        const minutes = Math.floor((totalSec % 3600) / 60);
+        return hours > 0 ? `${hours}h${minutes}p` : `${minutes} phút`;
+    }
 }

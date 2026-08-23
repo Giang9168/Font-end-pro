@@ -6,12 +6,12 @@
                 Xin chào, {{ session()?.username || 'bạn' }}
                 <span aria-hidden="true">👋</span>
             </h1>
-            <p class="subtitle">Tiếp tục hành trình học tập của bạn hôm nay. <small>(Số liệu minh họa)</small></p>
+            <p class="subtitle">Tiếp tục hành trình học tập của bạn hôm nay.</p>
         </div>
     </header>
 
     <div class="stat-grid">
-        @for (stat of stats; track stat.label) {
+        @for (stat of stats(); track stat.label) {
         <article class="stat-card" [class]="'tone-' + stat.tone">
             <p class="stat-label">{{ stat.label }}</p>
             <p class="stat-value">{{ stat.value }}</p>
@@ -42,36 +42,24 @@
         <section class="activity-panel">
             <h2 class="section-title">Hoạt động gần đây</h2>
             <ul class="activity-list">
-                @for (activity of activities; track activity.title) {
+                @for (item of recentSessions(); track item.id) {
                 <li class="activity-item">
-                    <span class="activity-icon" [class]="'type-' + activity.type" aria-hidden="true">
-                        @switch (activity.type) {
-                        @case ('practice') {
+                    <span class="activity-icon type-practice" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none">
                             <path d="m14.5 5.5 4 4L8 20l-4.6.6L4 16 14.5 5.5Z" stroke="currentColor" stroke-width="2"
                                 stroke-linejoin="round" />
                         </svg>
-                        }
-                        @case ('exam') {
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="2" />
-                            <path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" />
-                        </svg>
-                        }
-                        @case ('ai') {
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <path d="M12 3c.6 4.2 2.4 6 6.5 6.5C14.4 10 12.6 11.8 12 16c-.6-4.2-2.4-6-6.5-6.5C9.6 9 11.4 7.2 12 3Z"
-                                stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-                        </svg>
-                        }
-                        }
                     </span>
                     <div class="activity-info">
-                        <p class="activity-title">{{ activity.title }}</p>
-                        <p class="activity-time">{{ activity.time }}</p>
+                        <p class="activity-title">{{ item.title }}</p>
+                        <p class="activity-time">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }} · {{ item.topic }}</p>
                     </div>
-                    <span class="activity-score">{{ activity.score }}</span>
+                    <span class="activity-score" [class]="scoreClass(item.overallScore)">{{ item.overallScore }}/10</span>
+                </li>
+                }
+                @empty {
+                <li class="activity-item empty">
+                    <p>Chưa có hoạt động nào — vào <a routerLink="/practice">Luyện tập</a> làm bài đầu tiên nhé!</p>
                 </li>
                 }
             </ul>
@@ -83,14 +71,20 @@
                     <path d="M12 3c.6 4.2 2.4 6 6.5 6.5C14.4 10 12.6 11.8 12 16c-.6-4.2-2.4-6-6.5-6.5C9.6 9 11.4 7.2 12 3Z"
                         stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
                 </svg>
-                Gợi ý từ AI
+                Gợi ý luyện tập
             </p>
-            <h3>Tập trung vào Xác suất có điều kiện</h3>
+            @if (weakestTopic(); as topic) {
+            <h3>Tập trung vào "{{ topic }}"</h3>
             <p class="ai-text">
-                40% câu sai của bạn trong tuần này thuộc chủ đề Xác suất có điều kiện. Luyện thêm 15 câu chủ đề này để
-                cải thiện điểm thi thử sắp tới.
+                Đây là chủ đề có điểm trung bình thấp nhất của bạn. Luyện thêm vài bài chủ đề này để kéo điểm lên nhé.
             </p>
-            <a class="ai-cta" routerLink="/practice">Luyện ngay chủ đề này</a>
+            } @else {
+            <h3>Bắt đầu hành trình của bạn</h3>
+            <p class="ai-text">
+                Chọn một chủ đề quen thuộc, làm bài đầu tiên và để AI chấm điểm, góp ý từng câu cho bạn.
+            </p>
+            }
+            <a class="ai-cta" routerLink="/practice">Luyện ngay →</a>
         </aside>
     </div>
 </section>
